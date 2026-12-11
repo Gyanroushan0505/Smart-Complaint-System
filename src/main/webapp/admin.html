@@ -16,6 +16,7 @@
     <nav class="admin-nav">
       <a class="active" href="admin.html"><span>▦</span> Overview</a>
       <a href="#complaints"><span>▤</span> Manage Complaints</a>
+      <a href="#completedComplaints"><span>✓</span> Completed Complaints</a>
       <a href="#createStaff"><span>＋</span> Add Staff</a>
       <a href="#staff"><span>♙</span> Staff Members</a>
       <a href="#feedback"><span>☆</span> User Feedback</a>
@@ -58,6 +59,42 @@
     </section>
 
     <section class="admin-panel" id="createStaff">
+
+
+<section class="admin-panel" id="completedComplaints">
+  <div class="panel-heading">
+    <div>
+      <div class="eyebrow">COMPLETED REQUESTS</div>
+      <h2>Completed Complaints</h2>
+      <p>Complaints that have been successfully resolved.</p>
+    </div>
+    <span class="panel-chip">Resolved complaints</span>
+  </div>
+
+  <div class="table-container admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>COMPLAINT ID</th>
+          <th>STUDENT</th>
+          <th>CATEGORY / DESCRIPTION</th>
+          <th>PRIORITY</th>
+          <th>ASSIGNED STAFF</th>
+          <th>RESOLUTION NOTE</th>
+          <th>COMPLETED AT</th>
+        </tr>
+      </thead>
+      <tbody id="completedComplaintsTable"></tbody>
+        <tr>
+          <td colspan="7">Loading completed complaints...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+
       <div class="panel-heading"><div><div class="eyebrow">TEAM MANAGEMENT</div><h2>Create staff account</h2><p>Add a staff member who can take care of assigned complaints.</p></div><span class="panel-chip">New member</span></div>
       <form id="createStaffForm" class="staff-form-grid">
         <div class="form-group"><label for="staffName">Full name</label><input type="text" id="staffName" name="staffName" placeholder="Enter staff full name" required></div>

@@ -763,16 +763,31 @@ async function complaintSubmit(event) {
 
 async function loadAdmin() {
     let complaints = [];
-    let staff = [];
-    let feedback = [];
-    let complaintError = '';
-    let staffError = '';
+let completedComplaints = [];
+let staff = [];
+let feedback = [];
+let complaintError = '';
+let staffError = '';
+let completedError = '';
 
     try {
         complaints = await request('admin/complaints');
+
+        
     } catch (error) {
         complaintError = error.message || 'Could not load complaints.';
     }
+
+    try {
+        completedComplaints = await request('admin/completed-complaints');
+    } catch (error) {
+        completedError = error.message || 'Could not load completed complaints.';
+    }
+
+
+
+
+
 
     try {
         staff = await request('staff');
@@ -811,11 +826,33 @@ async function loadAdmin() {
                 `<tr><td colspan="6">Feedback could not be loaded: ${esc(error.message || 'Unknown error')}. Check admin login and Tomcat server.</td></tr>`;
         }
     }
-
-    if ($('totalCount')) {
-        $('totalCount').textContent =
-            complaintError ? '!' : complaints.length;
+if ($('completedComplaintsTable')) {
+    if (completedError) {
+        $('completedComplaintsTable').innerHTML =
+            `<tr><td colspan="7">Could not load completed complaints: ${esc(completedError)}</td></tr>`;
+    } else {
+        $('completedComplaintsTable').innerHTML =
+            completedComplaints.length
+                ? completedComplaints.map(c => `
+                    <tr>
+                        <td>${esc(c.publicId)}</td>
+                        <td>${esc(c.name)}<br><small>${esc(c.studentId)}</small></td>
+                        <td><strong>${esc(c.category)}</strong><br>${esc(c.description)}</td>
+                        <td>${esc(c.priority)}</td>
+                        <td>${esc(c.assignedStaff || 'Not assigned')}</td>
+                        <td>${esc(c.resolutionNote || 'No resolution note')}</td>
+                        <td>${esc(dateText(c.updatedAt || c.createdAt))}</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="7">No completed complaints yet.</td></tr>';
     }
+}
+if ($('totalCount')) {
+    $('totalCount').textContent =
+        complaintError || completedError
+            ? '!'
+            : complaints.length + completedComplaints.length;
+}
 
     if ($('pendingCount')) {
         $('pendingCount').textContent = complaintError
@@ -834,13 +871,10 @@ async function loadAdmin() {
     }
 
     if ($('resolvedCount')) {
-        $('resolvedCount').textContent = complaintError
-            ? '!'
-            : complaints.filter(
-                c => c.status === 'Resolved'
-            ).length;
-    }
-
+    $('resolvedCount').textContent = completedError
+        ? '!'
+        : completedComplaints.length;
+}
     const staffOptions = staff.map(s => `
         <option value="${esc(s.id)}">
             ${esc(s.name)} (${esc(s.studentId)})
@@ -887,9 +921,12 @@ async function loadAdmin() {
     });
 
     const activePriority = priorityOrder.find(priority =>
-        sortedComplaints.some(c => normalizedPriority(c.priority) === normalizedPriority(priority)
-            && !['Resolved', 'Rejected'].includes(c.status))
-    );
+    sortedComplaints.some(c =>
+        normalizedPriority(c.priority) === normalizedPriority(priority)
+        && !c.assignedStaffId
+        && !['Resolved', 'Rejected'].includes(c.status)
+    )
+);
     const firstAssignable = sortedComplaints
         .filter(c => normalizedPriority(c.priority) === normalizedPriority(activePriority)
             && c.status === 'Pending' && !c.assignedStaffId)
@@ -957,7 +994,7 @@ function renderAdminPriorityComplaints(complaints, staffOptions, activePriority,
         const isCurrentTier = String(c.priority || '').trim().toLowerCase() === String(activePriority || '').toLowerCase();
         const isAssignable = isCurrentTier && firstAssignable && String(firstAssignable.id) === String(c.id);
         const isAssigned = Boolean(c.assignedStaffId);
-        const canUpdate = isCurrentTier && isAssigned && !['Resolved', 'Rejected'].includes(c.status);
+       const canUpdate = isAssigned && !['Resolved', 'Rejected'].includes(c.status);
         const showAssignmentControls = Boolean(isAssignable);
         const showActionControls = Boolean(canUpdate);
         const statusCell = showActionControls ? `

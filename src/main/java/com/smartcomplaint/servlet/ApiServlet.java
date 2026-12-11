@@ -235,11 +235,19 @@ public class ApiServlet extends HttpServlet {
             }
 
             // Complaints list: user, admin ya staff
+           
+
+            // Complaints list: user, admin, staff and completed complaints
+
             if (path.equals("/complaints")
                     || path.equals("/admin/complaints")
-                    || path.equals("/staff/complaints")) {
+                    || path.equals("/staff/complaints")
+                    || path.equals("/admin/completed-complaints")) {
 
-                if (path.equals("/admin/complaints")) {
+                boolean completedPath =
+                        path.equals("/admin/completed-complaints");
+
+                if (path.equals("/admin/complaints") || completedPath) {
 
                     if (!allow(req, resp, "ADMIN")) {
                         return;
@@ -262,23 +270,40 @@ public class ApiServlet extends HttpServlet {
                         "JOIN users u ON c.user_id = u.id " +
                         "LEFT JOIN users st ON c.assigned_staff_id = st.id";
 
-                if ("USER".equals(role(req))) {
+                if (completedPath) {
+
+                    sql += " WHERE c.status = 'Resolved'";
+
+                } else if (path.equals("/admin/complaints")) {
+
+                    sql += " WHERE c.status <> 'Resolved'";
+
+                } else if ("USER".equals(role(req))) {
+
                     sql += " WHERE c.user_id = ?";
+
                 } else if ("STAFF".equals(role(req))) {
+
                     sql += " WHERE c.assigned_staff_id = ?";
                 }
 
-                // Global priority gate: Medium starts only after every High is closed;
-                // Low starts only after every Medium is closed. FCFS applies inside a tier.
-                sql += " ORDER BY " +
-                        "CASE LOWER(TRIM(c.priority)) WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END, " +
-                        "c.created_at ASC, c.id ASC";
+                if (completedPath) {
+                    sql += " ORDER BY c.created_at DESC";
+                } else {
+                    sql += " ORDER BY " +
+                            "CASE LOWER(TRIM(c.priority)) " +
+                            "WHEN 'high' THEN 1 " +
+                            "WHEN 'medium' THEN 2 " +
+                            "WHEN 'low' THEN 3 ELSE 4 END, " +
+                            "c.created_at ASC, c.id ASC";
+                }
 
                 try (Connection con = DB.get();
                      PreparedStatement ps = con.prepareStatement(sql)) {
 
                     if ("USER".equals(role(req))
                             || "STAFF".equals(role(req))) {
+
                         ps.setLong(1, uid(req));
                     }
 
@@ -297,6 +322,7 @@ public class ApiServlet extends HttpServlet {
 
                 return;
             }
+
 
             // Admin dashboard par user feedback ki list
             if (path.equals("/admin/feedback")) {
@@ -1379,16 +1405,33 @@ public class ApiServlet extends HttpServlet {
 
                 // Only the current global priority tier is assignable. A lower tier
                 // remains locked while any complaint in a higher tier is unresolved.
-                String firstQueueIdSql =
-                        "SELECT c.public_id FROM complaints c " +
-                        "WHERE c.status = 'Pending' AND c.assigned_staff_id IS NULL " +
-                        "AND LOWER(TRIM(c.priority)) = (" +
-                        " SELECT CASE " +
-                        " WHEN EXISTS (SELECT 1 FROM complaints h WHERE LOWER(TRIM(h.priority))='high' AND h.status NOT IN ('Resolved','Rejected')) THEN 'high' " +
-                        " WHEN EXISTS (SELECT 1 FROM complaints m WHERE LOWER(TRIM(m.priority))='medium' AND m.status NOT IN ('Resolved','Rejected')) THEN 'medium' " +
-                        " WHEN EXISTS (SELECT 1 FROM complaints l WHERE LOWER(TRIM(l.priority))='low' AND l.status NOT IN ('Resolved','Rejected')) THEN 'low' " +
-                        " ELSE 'none' END) " +
-                        "ORDER BY c.created_at ASC, c.id ASC LIMIT 1";
+                
+         
+        String firstQueueIdSql =
+        "SELECT c.public_id FROM complaints c " +
+        "WHERE c.status = 'Pending' " +
+        "AND c.assigned_staff_id IS NULL " +
+        "AND LOWER(TRIM(c.priority)) = (" +
+        " SELECT CASE " +
+        " WHEN EXISTS (SELECT 1 FROM complaints h " +
+        " WHERE LOWER(TRIM(h.priority)) = 'high' " +
+        " AND h.assigned_staff_id IS NULL " +
+        " AND h.status NOT IN ('Resolved','Rejected')) " +
+        " THEN 'high' " +
+        " WHEN EXISTS (SELECT 1 FROM complaints m " +
+        " WHERE LOWER(TRIM(m.priority)) = 'medium' " +
+        " AND m.assigned_staff_id IS NULL " +
+        " AND m.status NOT IN ('Resolved','Rejected')) " +
+        " THEN 'medium' " +
+        " WHEN EXISTS (SELECT 1 FROM complaints l " +
+        " WHERE LOWER(TRIM(l.priority)) = 'low' " +
+        " AND l.assigned_staff_id IS NULL " +
+        " AND l.status NOT IN ('Resolved','Rejected')) " +
+        " THEN 'low' " +
+        " ELSE 'none' END) " +
+        "ORDER BY c.created_at ASC, c.id ASC LIMIT 1";
+
+
                 try (Connection con = DB.get();
                      PreparedStatement ps = con.prepareStatement(firstQueueIdSql);
                      ResultSet rs = ps.executeQuery()) {
