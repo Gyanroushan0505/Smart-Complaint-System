@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Smart Service Request & Complaint Management System</title>
+
+    <link rel="stylesheet" href="style.css?v=20261211-otp">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- Left Section -->
+        <div class="left-section">
+
+            <div class="logo">
+                
+            </div>
+
+            <h1>Smart Service Request</h1>
+            <h2>& Complaint Management System</h2>
+
+            <p>
+                Report your hostel problems, track complaints
+                and get faster resolutions with ML.
+            </p>
+
+            <div class="features">
+                <div> Quick Complaint</div>
+                <div> Smart Prediction</div>
+                <div>Track Status</div>
+            </div>
+
+        </div>
+
+
+        <!-- Right Login Section -->
+        <div class="login-section">
+
+            <div class="login-box">
+
+                <h1>Welcome Back!</h1>
+                <p class="subtitle">Login to your account with Email OTP</p>
+
+                <form id="loginForm">
+                    <label for="userid">Student ID or Email</label>
+
+                    <div class="input-box">
+                        <span></span>
+
+                        <input
+                            type="text"
+                            id="userid"
+                            placeholder="Enter Student ID or Email"
+                            required
+                        >
+                    </div>
+
+
+                    <!-- Password -->
+                    <label for="password">Password</label>
+
+                    <div class="input-box">
+                        <span></span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Enter Password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="show-password"
+                            onclick="showPassword()">
+                            👁️
+                        </button>
+                    </div>
+
+                    <div id="loginOtpSection" style="display: none; margin-top: 12px;">
+                        <label for="loginOtp">Email OTP</label>
+                        <div class="input-box">
+                            <span></span>
+                            <input
+                                type="text"
+                                id="loginOtp"
+                                inputmode="numeric"
+                                maxlength="6"
+                                pattern="[0-9]{6}"
+                                placeholder="Enter 6-digit OTP sent to your email"
+                            >
+                        </div>
+                        <p style="margin: 6px 0 10px; font-size: 12px; text-align: right;">
+                            <a href="#" id="resendLoginOtpLink" style="color: #285782; font-weight: 600;">Resend OTP</a>
+                        </p>
+                    </div>
+
+                    <p id="formMessage" style="min-height: 18px; font-size: 13px; margin: 8px 0;" role="status" aria-live="polite"></p>
+
+                    <!-- Remember -->
+                    <div class="remember">
+
+                        <label>
+                            <input type="checkbox">
+                            Remember Me
+                        </label>
+
+                        <a href="#">Forgot Password?</a>
+
+                    </div>
+
+
+                    <!-- Login Button -->
+                    <button type="submit" id="loginSubmitBtn" class="login-btn">
+                        Send Login OTP
+                    </button>
+
+                </form><p><a href="admin-login.html">Admin / Warden Login</a></p>
+
+
+                <p class="register">
+                    New User?
+                    <a href="register.html">Create an Account</a>
+                </p>
+
+                <div class="ml-text">
+                    Powered by Machine Learning
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="app.js?v=20261211-otp"></script>
+
+</body>
+</html>

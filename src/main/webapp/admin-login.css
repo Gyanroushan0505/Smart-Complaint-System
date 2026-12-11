@@ -1,0 +1,694 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* 
+   1. ROOT VARIABLES
+*/
+
+:root {
+    --navy: #101b3d;
+    --navy2: #182957;
+    --blue: #5278f5;
+    --cyan: #69d8e7;
+    --ink: #17213d;
+    --muted: #78839d;
+    --line: #e5eaf4;
+}
+
+/* 
+   2. BASIC RESET
+   */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'DM Sans', Arial, sans-serif;
+    color: var(--ink);
+    background: #f5f7fc;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ==============================
+   3. BACKGROUND AMBIENT EFFECTS
+   ============================== */
+
+.ambient {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.ambient-one {
+    width: 430px;
+    height: 430px;
+    right: -170px;
+    top: -190px;
+    background: #dce5ff88;
+}
+
+.ambient-two {
+    width: 360px;
+    height: 360px;
+    left: -190px;
+    bottom: -180px;
+    background: #d7f6f388;
+}
+
+/* ==============================
+   4. TOP NAVIGATION BAR
+   ============================== */
+
+.topbar {
+    height: 88px;
+    padding: 0 6.5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+    background: #fff;
+    border-bottom: 1px solid #e9edf5;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+    color: var(--navy);
+}
+
+.brand-mark {
+    height: 45px;
+    width: 45px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 21px;
+    background: linear-gradient(140deg, #5279f5, #344dc0);
+    box-shadow: 0 8px 18px #4868d533;
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.brand-copy strong {
+    font: 800 16px 'Manrope', sans-serif;
+    letter-spacing: 1.1px;
+}
+
+.brand-copy strong span {
+    color: #5278f5;
+    margin-left: 4px;
+}
+
+.brand-copy small {
+    font-size: 9px;
+    letter-spacing: 2.1px;
+    color: #8490a9;
+    font-weight: 700;
+}
+
+.portal-label {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    color: #6d7892;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    background: #28bd8b;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px #28bd8b20;
+}
+
+/* ==============================
+   5. MAIN PAGE LAYOUT
+   ============================== */
+
+.page-shell {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100vh - 88px);
+    display: grid;
+    grid-template-columns: minmax(420px, 1fr) minmax(500px, 1fr);
+}
+
+/* ==============================
+   6. WELCOME PANEL
+   ============================== */
+
+.welcome-panel {
+    position: relative;
+    overflow: hidden;
+    min-height: calc(100vh - 88px);
+    padding: clamp(55px, 7.5vh, 100px) clamp(45px, 8vw, 135px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #fff;
+    background: radial-gradient(ellipse at 12% 8%, #344d91 0, transparent 38%),
+        linear-gradient(145deg, #101b3d 0%, #172b5d 58%, #243c7d 100%);
+}
+
+.welcome-panel:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .14;
+    background-image: linear-gradient(#ffffff16 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff16 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: linear-gradient(110deg, #000, transparent 75%);
+}
+
+.eyebrow {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #a9c3ff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.4px;
+}
+
+.eyebrow span {
+    width: 25px;
+    height: 2px;
+    background: var(--cyan);
+}
+
+.welcome-panel h1 {
+    position: relative;
+    z-index: 1;
+    margin: 27px 0 18px;
+    font: 800 clamp(42px, 5vw, 68px)/1.09 'Manrope', sans-serif;
+    letter-spacing: -2.8px;
+}
+
+.welcome-panel h1 em {
+    font-style: normal;
+    color: #7edce7;
+}
+
+.welcome-text {
+    position: relative;
+    z-index: 1;
+    max-width: 470px;
+    margin: 0;
+    color: #c2cce2;
+    font-size: 15px;
+    line-height: 1.85;
+}
+
+/* ==============================
+   7. FEATURE LIST
+   ============================== */
+
+.feature-list {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 23px;
+    margin-top: 46px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.feature-icon {
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    border: 1px solid #ffffff26;
+    border-radius: 13px;
+    background: #ffffff10;
+    display: grid;
+    place-items: center;
+    color: #8ce0e9;
+    font-size: 17px;
+}
+
+.feature-item b,
+.feature-item small {
+    display: block;
+}
+
+.feature-item b {
+    font-size: 13px;
+    color: #fff;
+    margin-bottom: 5px;
+}
+
+.feature-item small {
+    font-size: 11px;
+    color: #aebbd7;
+}
+
+/* ==============================
+   8. PANEL FOOTER
+   ============================== */
+
+.panel-footer {
+    position: relative;
+    z-index: 1;
+    margin-top: 50px;
+    padding-top: 21px;
+    border-top: 1px solid #ffffff20;
+    color: #9eafd0;
+    font-size: 10px;
+    letter-spacing: .3px;
+}
+
+.panel-footer i {
+    color: #7edce7;
+    margin-right: 8px;
+}
+
+/* ==============================
+   9. DECORATIVE ORBS
+   ============================== */
+
+.orb {
+    position: absolute;
+    border: 1px solid #ffffff12;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.orb-large {
+    width: 440px;
+    height: 440px;
+    right: -245px;
+    top: 13%;
+    box-shadow: 0 0 0 45px #ffffff05, 0 0 0 90px #ffffff04;
+}
+
+.orb-small {
+    width: 160px;
+    height: 160px;
+    right: 9%;
+    bottom: -90px;
+    background: #ffffff06;
+}
+
+/* ==============================
+   10. FORM SIDE
+   ============================== */
+
+.form-side {
+    min-height: calc(100vh - 88px);
+    padding: 48px clamp(30px, 6vw, 100px) 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==============================
+   11. LOGIN CARD
+   ============================== */
+
+.login-card {
+    width: min(100%, 465px);
+    padding: 42px 43px 32px;
+    background: #fff;
+    border: 1px solid #edf0f7;
+    border-radius: 23px;
+    box-shadow: 0 22px 65px #1d315012, 0 3px 12px #1d315008;
+}
+
+.card-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 17px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 23px;
+    background: linear-gradient(140deg, #6385ff, #465bd0);
+    box-shadow: 0 9px 20px #5278f533;
+    margin-bottom: 24px;
+}
+
+.card-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    color: #5878e4;
+    margin-bottom: 9px;
+}
+
+.login-card h2 {
+    margin: 0;
+    color: #17213d;
+    font: 800 clamp(23px, 2.2vw, 29px)/1.25 'Manrope', sans-serif;
+    letter-spacing: -.8px;
+}
+
+.card-description {
+    margin: 10px 0 30px;
+    color: #8992a7;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ==============================
+   12. FORM INPUT FIELDS
+   ============================== */
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    color: #34415f;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.input-wrap {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border: 1px solid #e2e8f3;
+    border-radius: 11px;
+    background: #f9faff;
+    transition: .2s;
+}
+
+.input-wrap:focus-within {
+    border-color: #6684f3;
+    background: #fff;
+    box-shadow: 0 0 0 4px #6684f31a;
+}
+
+.input-wrap > i {
+    color: #8b98b4;
+    font-size: 15px;
+}
+
+.input-wrap input {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #1b2745;
+    font: 500 13px 'DM Sans', sans-serif;
+}
+
+.input-wrap input::placeholder {
+    color: #a6afc1;
+}
+
+/* ==============================
+   13. FORM MESSAGE
+   ============================== */
+
+.form-message {
+    min-height: 18px;
+    margin: 0 0 8px;
+    color: #d04455;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ==============================
+   14. SUBMIT BUTTON
+   ============================== */
+
+.submit-btn {
+    width: 100%;
+    height: 54px;
+    padding: 0 19px;
+    border: 0;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    background: linear-gradient(105deg, #4e72ed, #6659d8);
+    font: 700 13px 'DM Sans', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 10px 22px #526de532;
+    transition: transform .2s, box-shadow .2s, filter .2s;
+}
+
+.submit-btn i {
+    font-size: 14px;
+    transition: transform .2s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+    box-shadow: 0 14px 27px #526de544;
+}
+
+.submit-btn:hover i {
+    transform: translateX(4px);
+}
+
+.submit-btn:disabled {
+    opacity: .65;
+    cursor: wait;
+    transform: none;
+}
+
+/* ==============================
+   15. DIVIDER AND BACK LINK
+   ============================== */
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0 18px;
+    color: #b1b9c9;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.divider:before,
+.divider:after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: #edf0f6;
+}
+
+.back-link {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: #526fe0;
+    font-size: 12px;
+    font-weight: 700;
+    transition: color .2s;
+}
+
+.back-link:hover {
+    color: #273fa9;
+}
+
+/* ==============================
+   16. SECURITY NOTE AND FOOTER
+   ============================== */
+
+.security-note {
+    margin: 27px 0 0;
+    text-align: center;
+    color: #a0a9ba;
+    font-size: 10px;
+}
+
+.security-note i {
+    margin-right: 5px;
+    color: #35ad89;
+}
+
+.page-footer {
+    margin-top: 25px;
+    color: #a0a9ba;
+    text-align: center;
+    font-size: 10px;
+}
+
+.page-footer span {
+    padding: 0 5px;
+    color: #c2c9d5;
+}
+
+/* ==============================
+   17. TABLET RESPONSIVE DESIGN
+   ============================== */
+
+@media (max-width: 900px) {
+
+    .page-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-panel {
+        min-height: auto;
+        padding: 48px 8%;
+    }
+
+    .welcome-panel h1 {
+        font-size: 48px;
+    }
+
+    .feature-list {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 30px;
+    }
+
+    .panel-footer {
+        margin-top: 30px;
+    }
+
+    .form-side {
+        min-height: auto;
+        padding: 45px 22px 25px;
+    }
+
+    .orb-large {
+        right: -280px;
+    }
+
+    .login-card {
+        max-width: 520px;
+    }
+}
+
+/* ==============================
+   18. MOBILE RESPONSIVE DESIGN
+   ============================== */
+
+@media (max-width: 560px) {
+
+    .topbar {
+        height: 72px;
+        padding: 0 20px;
+    }
+
+    .portal-label {
+        font-size: 8px;
+        letter-spacing: .8px;
+    }
+
+    .brand-mark {
+        width: 39px;
+        height: 39px;
+    }
+
+    .brand-copy strong {
+        font-size: 13px;
+    }
+
+    .brand-copy small {
+        font-size: 8px;
+    }
+
+    .page-shell {
+        min-height: calc(100vh - 72px);
+    }
+
+    .welcome-panel {
+        padding: 42px 25px 35px;
+    }
+
+    .welcome-panel h1 {
+        font-size: 42px;
+        letter-spacing: -1.8px;
+    }
+
+    .welcome-text {
+        font-size: 13px;
+    }
+
+    .feature-list {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-top: 26px;
+    }
+
+    .feature-icon {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+    }
+
+    .panel-footer {
+        font-size: 9px;
+        margin-top: 25px;
+    }
+
+    .form-side {
+        padding: 30px 16px 20px;
+    }
+
+    .login-card {
+        padding: 32px 23px 27px;
+        border-radius: 18px;
+    }
+
+    .login-card h2 {
+        font-size: 24px;
+    }
+
+    .page-footer {
+        font-size: 9px;
+        line-height: 1.6;
+    }
+}
+
+/* 
+   19. REDUCED MOTION ACCESSIBILITY
+   */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff Dashboard</title>
+    <link rel="stylesheet" href="style.css?v=20261018">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>Smart Complaint</h2>
+        </div>
+
+        <nav>
+            <a class="active" href="staff.html">Assigned Complaints</a>
+            <a href="#" onclick="logout();return false">Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="top-header">
+            <div>
+                <h1>Staff Dashboard</h1>
+                <p>View assigned complaints and update progress.</p>
+            </div>
+        </header>
+
+        <section class="complaint-form">
+
+            <div class="table-container">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student / Room</th>
+                            <th>Complaint</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                            <th>Resolution Note</th>
+                            <th>Save</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="staffComplaints">
+                        <tr>
+                            <td colspan="8">Loading…</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="app.js?v=20261018"></script>
+
+</body>
+</html>
