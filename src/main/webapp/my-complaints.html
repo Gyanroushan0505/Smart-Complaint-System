@@ -6,7 +6,112 @@
 
     <title>My Complaints - Smart Complaint Management System</title>
 
-    <link rel="stylesheet" href="style.css?v=20261110-student-ui">
+    <link rel="stylesheet" href="style.css?v=20261211-my-complaints">
+
+    <style>
+        .my-complaints-section {
+            padding: 20px;
+        }
+
+        .complaints-table {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .complaints-table table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .complaints-table th,
+        .complaints-table td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .complaints-table th {
+            background: #f5f6fa;
+        }
+
+        .status-badge,
+        .priority-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #ffe1e1;
+            color: #c62828;
+        }
+
+        .priority-medium {
+            background: #fff0cc;
+            color: #9a6700;
+        }
+
+        .priority-low {
+            background: #dff5e5;
+            color: #218838;
+        }
+
+        .status-pending {
+            background: #fff0cc;
+            color: #9a6700;
+        }
+
+        .status-in-progress {
+            background: #dcecff;
+            color: #1769aa;
+        }
+
+        .status-resolved {
+            background: #dff5e5;
+            color: #218838;
+        }
+
+        .status-rejected {
+            background: #ffe1e1;
+            color: #c62828;
+        }
+
+        .view-btn {
+            display: inline-block;
+            padding: 7px 12px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .view-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .message {
+            padding: 18px;
+            text-align: center;
+            color: #666;
+        }
+
+        .error-message {
+            color: #c62828;
+        }
+
+        @media (max-width: 768px) {
+            .my-complaints-section {
+                padding: 12px;
+            }
+        }
+    </style>
 </head>
 
 <body class="student-app">
@@ -74,7 +179,6 @@
 
             <p>Here you can view all your submitted complaints.</p>
 
-
             <div class="complaints-table">
 
                 <table>
@@ -91,33 +195,12 @@
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody id="complaintsBody">
 
                         <tr>
-                            <td>C001</td>
-                            <td>Electrical</td>
-                            <td>101</td>
-                            <td>17-09-2026</td>
-                            <td>High</td>
-                            <td>Pending</td>
-                        </tr>
-
-                        <tr>
-                            <td>C002</td>
-                            <td>Plumbing</td>
-                            <td>205</td>
-                            <td>16-09-2026</td>
-                            <td>Medium</td>
-                            <td>In Progress</td>
-                        </tr>
-
-                        <tr>
-                            <td>C003</td>
-                            <td>Cleaning</td>
-                            <td>302</td>
-                            <td>15-09-2026</td>
-                            <td>Low</td>
-                            <td>Resolved</td>
+                            <td colspan="7" class="message">
+                                Loading your complaints...
+                            </td>
                         </tr>
 
                     </tbody>
@@ -130,6 +213,274 @@
 
     </main>
 
-    <script src="app.js?v=20261109-student-redesign"></script>
+
+    <script>
+        const complaintsBody =
+            document.getElementById("complaintsBody");
+
+
+        // Format date
+        function formatDate(dateValue) {
+
+            if (!dateValue) {
+                return "-";
+            }
+
+            const date = new Date(dateValue);
+
+            if (isNaN(date.getTime())) {
+                return dateValue;
+            }
+
+            return date.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            });
+        }
+
+
+        // Priority badge
+        function getPriorityClass(priority) {
+
+            const value = String(priority || "").toLowerCase();
+
+            if (value === "high") {
+                return "priority-high";
+            }
+
+            if (value === "medium") {
+                return "priority-medium";
+            }
+
+            if (value === "low") {
+                return "priority-low";
+            }
+
+            return "";
+        }
+
+
+        // Status badge
+        function getStatusClass(status) {
+
+            const value = String(status || "")
+                .toLowerCase()
+                .replace(/\s+/g, "-");
+
+            if (value === "pending") {
+                return "status-pending";
+            }
+
+            if (value === "in-progress") {
+                return "status-in-progress";
+            }
+
+            if (value === "resolved") {
+                return "status-resolved";
+            }
+
+            if (value === "rejected") {
+                return "status-rejected";
+            }
+
+            return "";
+        }
+
+
+        // Load complaints from backend
+        async function loadMyComplaints() {
+
+            complaintsBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="message">
+                        Loading your complaints...
+                    </td>
+                </tr>
+            `;
+
+            try {
+
+                const response = await fetch("api/complaints", {
+                    method: "GET",
+                    credentials: "include",
+                    cache: "no-store"
+                });
+
+                if (response.status === 401 ||
+                    response.status === 403) {
+
+                    complaintsBody.innerHTML = `
+                        <tr>
+                            <td colspan="7"
+                                class="message error-message">
+                                Please login again to view your complaints.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Server error: " + response.status);
+                }
+
+                const data = await response.json();
+
+                const complaints = Array.isArray(data)
+                    ? data
+                    : (data.complaints || []);
+
+                complaintsBody.innerHTML = "";
+
+
+                if (!Array.isArray(complaints) ||
+                    complaints.length === 0) {
+
+                    complaintsBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="message">
+                                You have not submitted any complaints yet.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+
+                complaints.forEach(function(c) {
+
+                    const complaintId =
+                        c.public_id ||
+                        c.complaint_id ||
+                        c.complaintId ||
+                        c.id ||
+                        "-";
+
+                    const category =
+                        c.category || "-";
+
+                    const room =
+                        c.room_no ||
+                        c.room_number ||
+                        c.roomNo ||
+                        "-";
+
+                    const date =
+                        c.created_at ||
+                        c.createdAt ||
+                        c.date ||
+                        "";
+
+                    const priority =
+                        c.priority || "-";
+
+                    const status =
+                        c.status || "-";
+
+
+                    const row = document.createElement("tr");
+
+                    const values = [
+                        complaintId,
+                        category,
+                        room,
+                        formatDate(date)
+                    ];
+
+                    values.forEach(function(value) {
+
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+
+                    });
+
+
+                    const priorityCell =
+                        document.createElement("td");
+
+                    const priorityBadge =
+                        document.createElement("span");
+
+                    priorityBadge.className =
+                        "priority-badge " +
+                        getPriorityClass(priority);
+
+                    priorityBadge.textContent = priority;
+
+                    priorityCell.appendChild(priorityBadge);
+                    row.appendChild(priorityCell);
+
+
+                    const statusCell =
+                        document.createElement("td");
+
+                    const statusBadge =
+                        document.createElement("span");
+
+                    statusBadge.className =
+                        "status-badge " +
+                        getStatusClass(status);
+
+                    statusBadge.textContent = status;
+
+                    statusCell.appendChild(statusBadge);
+                    row.appendChild(statusCell);
+
+
+                    const actionCell =
+                        document.createElement("td");
+
+                    const viewLink =
+                        document.createElement("a");
+
+                    viewLink.className = "view-btn";
+                    viewLink.textContent = "View";
+
+                    viewLink.href =
+                        "complaint-status.html?id=" +
+                        encodeURIComponent(complaintId);
+
+                    actionCell.appendChild(viewLink);
+                    row.appendChild(actionCell);
+
+
+                    complaintsBody.appendChild(row);
+
+                });
+
+            } catch (error) {
+
+                console.error(
+                    "Error loading complaints:",
+                    error
+                );
+
+                complaintsBody.innerHTML = `
+                    <tr>
+                        <td colspan="7"
+                            class="message error-message">
+                            Unable to load complaints.
+                            Please refresh the page.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+        }
+
+
+        // Load complaints when page opens
+        document.addEventListener(
+            "DOMContentLoaded",
+            loadMyComplaints
+        );
+
+    </script>
+
 </body>
 </html>
