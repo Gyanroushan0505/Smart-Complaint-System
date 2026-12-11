@@ -40,10 +40,10 @@ Open `https://YOUR-RENDER-SERVICE.onrender.com/admin-login.html`. Test registrat
 
 ## 6. Email OTP configuration
 
-`EmailOtpService.java` reads `SMTP_HOST` (default `smtp.gmail.com`), `SMTP_PORT` (default `587`), `SMTP_USER` (or `SMTP_EMAIL`), `SMTP_PASSWORD` (or `SMTP_APP_PASSWORD`), and `SMTP_FROM` (defaults to the username). For Gmail, use an App Password where eligible, not your normal account password. Add these values in Render Environment settings. Never commit email passwords or app passwords.
+`EmailOtpService.java` sends OTP messages through the Brevo Transactional Email HTTPS API. Set `BREVO_API_KEY` to your Brevo API key, `BREVO_FROM_EMAIL` to the sender address verified in Brevo, and optionally `BREVO_FROM_NAME` (default: Smart Complaint System). This uses HTTPS on port 443 and does not use SMTP ports. Never commit API keys.
 
 ## 7. Notes
 
 - `schema.sql` remains available for local MySQL setup. `schema-tidb.sql` is the TiDB import version.
 - Do not commit credentials. If any real password was previously committed to GitHub, changing the file is not enough: rotate the credential.
-- A successful Docker build does not prove the live TiDB connection or SMTP delivery; test both after deployment.
+- A successful Docker build does not prove the live TiDB connection or Brevo email delivery; test both after deployment.

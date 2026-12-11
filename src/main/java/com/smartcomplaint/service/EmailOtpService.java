@@ -1,8 +1,14 @@
 package com.smartcomplaint.service;
 
-import jakarta.mail.*;
-import jakarta.mail.internet.InternetAddress;
-import jakarta.mail.internet.MimeMessage;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import jakarta.mail.MessagingException;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -10,7 +16,6 @@ import java.security.SecureRandom;
 import java.sql.*;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Properties;
 
 public final class EmailOtpService {
 
@@ -136,48 +141,65 @@ public final class EmailOtpService {
     }
 
     public static void sendEmail(String toEmail, String otp, String subjectLabel) throws MessagingException {
-        String host = env("SMTP_HOST", "smtp.gmail.com");
-        String port = env("SMTP_PORT", "587");
-        String username = env("SMTP_USER", env("SMTP_EMAIL", ""));
-        String password = env("SMTP_PASSWORD", env("SMTP_APP_PASSWORD", ""));
-        String from = env("SMTP_FROM", username);
-        String senderName = "Smart Complaint Team";
+        String apiKey = env("BREVO_API_KEY", "");
+        String fromEmail = env("BREVO_FROM_EMAIL", env("SMTP_FROM", ""));
+        String fromName = env("BREVO_FROM_NAME", "Smart Complaint System");
 
-        if (username.isBlank() || password.isBlank()) {
-            throw new MessagingException(
-                    "SMTP credentials not configured on server. Set SMTP_USER and SMTP_PASSWORD environment variables.");
+        if (apiKey.isBlank()) {
+            throw new MessagingException("Brevo API key is missing. Set BREVO_API_KEY in Render Environment.");
+        }
+        if (fromEmail.isBlank()) {
+            throw new MessagingException("Verified sender email is missing. Set BREVO_FROM_EMAIL in Render Environment.");
         }
 
-        Properties props = new Properties();
-        props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.host", host);
-        props.put("mail.smtp.port", port);
-        props.put("mail.smtp.ssl.trust", host);
+        JsonObject sender = new JsonObject();
+        sender.addProperty("name", fromName);
+        sender.addProperty("email", fromEmail);
 
-        Session mailSession = Session.getInstance(props, new Authenticator() {
-            @Override
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(username, password);
-            }
-        });
+        JsonObject recipient = new JsonObject();
+        recipient.addProperty("email", toEmail);
 
-        MimeMessage msg = new MimeMessage(mailSession);
-       try {
-    msg.setFrom(new InternetAddress(from, "Smart Complaint Team By Gyan Roushan", "UTF-8"));
-} catch (java.io.UnsupportedEncodingException e) {
-    throw new MessagingException(" Smart Complaint Team By Gyan Roushan", e);
-}
-        msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail));
-        msg.setSubject("Smart Complaint - " + subjectLabel + " OTP");
-        msg.setText(
-                "Hello,\n\n" +
+        JsonArray recipients = new JsonArray();
+        recipients.add(recipient);
+
+        String subject = "Smart Complaint - " + subjectLabel + " OTP";
+        String textContent = "Hello,\n\n" +
                 "Your One-Time Password (OTP) for " + subjectLabel + " is: " + otp + "\n\n" +
                 "This OTP is valid for " + OTP_EXPIRY_MINUTES + " minutes. Do not share this code with anyone.\n\n" +
-                "- Smart Complaint Management System"
-        );
+                "- Smart Complaint Management System";
 
-        Transport.send(msg);
+        JsonObject payload = new JsonObject();
+        payload.add("sender", sender);
+        payload.add("to", recipients);
+        payload.addProperty("subject", subject);
+        payload.addProperty("textContent", textContent);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://api.brevo.com/v3/smtp/email"))
+                .timeout(Duration.ofSeconds(25))
+                .header("accept", "application/json")
+                .header("api-key", apiKey)
+                .header("content-type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload.toString(), StandardCharsets.UTF_8))
+                .build();
+
+        try {
+            HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(15))
+                    .build();
+            HttpResponse<String> response = client.send(request,
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                throw new MessagingException("Brevo Email API failed (HTTP " + response.statusCode() + "): "
+                        + response.body());
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new MessagingException("Brevo Email API request was interrupted.", e);
+        } catch (java.io.IOException e) {
+            throw new MessagingException("Could not connect to Brevo Email API over HTTPS: " + e.getMessage(), e);
+        }
     }
 
     private static String env(String key, String fallback) {
