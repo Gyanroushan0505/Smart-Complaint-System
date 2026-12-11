@@ -1,13 +1,102 @@
-<!DOCTYPE html>
+git status<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Complaint History</title>
+    <title>Complaint History - Smart Complaint System</title>
 
-    <link rel="stylesheet" href="style.css?v=20261110-student-ui">
+    <link rel="stylesheet" href="style.css?v=20261211-history">
+
+    <style>
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .table-container table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        .table-container th,
+        .table-container td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table-container th {
+            background: #e8f3ff;
+        }
+
+        .priority-badge,
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #ffe1e1;
+            color: #c62828;
+        }
+
+        .priority-medium {
+            background: #fff0cc;
+            color: #9a6700;
+        }
+
+        .priority-low {
+            background: #dff5e5;
+            color: #218838;
+        }
+
+        .status-pending {
+            background: #fff0cc;
+            color: #9a6700;
+        }
+
+        .status-in-progress {
+            background: #dcecff;
+            color: #1769aa;
+        }
+
+        .status-resolved {
+            background: #dff5e5;
+            color: #218838;
+        }
+
+        .status-rejected {
+            background: #ffe1e1;
+            color: #c62828;
+        }
+
+        .view-btn {
+            display: inline-block;
+            padding: 7px 12px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .message {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error-message {
+            color: #c62828;
+        }
+    </style>
 </head>
 
 <body class="student-app">
@@ -16,7 +105,6 @@
     <aside class="sidebar">
 
         <div class="logo">
-            
             <h2>Smart Complaint</h2>
         </div>
 
@@ -24,27 +112,27 @@
             <a href="home.html">Home</a>
 
             <a href="submit-complaint.html">
-                 Submit Complaint
+                Submit Complaint
             </a>
 
             <a href="my-complaints.html">
-                 My Complaints
+                My Complaints
             </a>
 
             <a href="complaint-status.html">
-                 Complaint Status
+                Complaint Status
             </a>
 
             <a href="complaint-history.html" class="active">
-                 Complaint History
+                Complaint History
             </a>
 
             <a href="profile.html">
-                 Profile
+                Profile
             </a>
 
             <a href="#" onclick="logout(); return false;">
-                 Logout
+                Logout
             </a>
         </nav>
 
@@ -63,7 +151,7 @@
             </div>
 
             <div class="student-info">
-                 Student
+                Student
             </div>
 
         </header>
@@ -72,7 +160,7 @@
         <!-- History -->
         <section class="complaint-form">
 
-            <h2> Complaint History</h2>
+            <h2>Complaint History</h2>
 
             <p>
                 All your previous complaints are shown below.
@@ -94,42 +182,12 @@
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody id="historyBody">
 
                         <tr>
-                            <td>C001</td>
-                            <td>Electrical</td>
-                            <td>101</td>
-                            <td>17-09-2026</td>
-                            <td>High</td>
-                            <td>Pending</td>
-                        </tr>
-
-                        <tr>
-                            <td>C002</td>
-                            <td>Plumbing</td>
-                            <td>205</td>
-                            <td>16-09-2026</td>
-                            <td>Medium</td>
-                            <td>In Progress</td>
-                        </tr>
-
-                        <tr>
-                            <td>C003</td>
-                            <td>Cleaning</td>
-                            <td>302</td>
-                            <td>15-09-2026</td>
-                            <td>Low</td>
-                            <td>Resolved</td>
-                        </tr>
-
-                        <tr>
-                            <td>C004</td>
-                            <td>Furniture</td>
-                            <td>110</td>
-                            <td>12-09-2026</td>
-                            <td>Medium</td>
-                            <td>Resolved</td>
+                            <td colspan="7" class="message">
+                                Loading complaint history...
+                            </td>
                         </tr>
 
                     </tbody>
@@ -142,7 +200,272 @@
 
     </main>
 
-    <script src="app.js?v=20261109-student-redesign"></script>
-</body>
 
+    <script src="app.js?v=20261211-history"></script>
+
+    <script>
+
+        const historyBody =
+            document.getElementById("historyBody");
+
+
+        function getValue(obj, keys) {
+
+            for (let i = 0; i < keys.length; i++) {
+
+                if (obj[keys[i]] !== undefined &&
+                    obj[keys[i]] !== null) {
+
+                    return obj[keys[i]];
+                }
+            }
+
+            return "-";
+        }
+
+
+        function formatDate(value) {
+
+            if (!value || value === "-") {
+                return "-";
+            }
+
+            const date = new Date(value);
+
+            if (isNaN(date.getTime())) {
+                return value;
+            }
+
+            return date.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            });
+        }
+
+
+        function priorityClass(priority) {
+
+            const value = String(priority).toLowerCase();
+
+            if (value === "high") return "priority-high";
+            if (value === "medium") return "priority-medium";
+            if (value === "low") return "priority-low";
+
+            return "";
+        }
+
+
+        function statusClass(status) {
+
+            const value = String(status)
+                .toLowerCase()
+                .replace(/\s+/g, "-");
+
+            if (value === "pending") return "status-pending";
+            if (value === "in-progress") return "status-in-progress";
+            if (value === "resolved") return "status-resolved";
+            if (value === "rejected") return "status-rejected";
+
+            return "";
+        }
+
+
+        async function loadComplaintHistory() {
+
+            try {
+
+                const response = await fetch("api/complaints", {
+                    method: "GET",
+                    credentials: "include",
+                    cache: "no-store"
+                });
+
+
+                if (response.status === 401 ||
+                    response.status === 403) {
+
+                    historyBody.innerHTML = `
+                        <tr>
+                            <td colspan="7"
+                                class="message error-message">
+                                Session expired. Please login again.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+
+                if (!response.ok) {
+                    throw new Error("Server error: " + response.status);
+                }
+
+
+                const data = await response.json();
+
+                const complaints = Array.isArray(data)
+                    ? data
+                    : data.complaints;
+
+
+                historyBody.innerHTML = "";
+
+
+                if (!Array.isArray(complaints) ||
+                    complaints.length === 0) {
+
+                    historyBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="message">
+                                No complaint history found.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+
+                complaints.forEach(function(c) {
+
+                    const id = getValue(c, [
+                        "publicId",
+                        "public_id",
+                        "complaintId",
+                        "complaint_id",
+                        "id"
+                    ]);
+
+                    const category = getValue(c, [
+                        "category"
+                    ]);
+
+                    const room = getValue(c, [
+                        "roomNo",
+                        "room_no",
+                        "roomNumber",
+                        "room_number"
+                    ]);
+
+                    const date = getValue(c, [
+                        "createdAt",
+                        "created_at",
+                        "date"
+                    ]);
+
+                    const priority = getValue(c, [
+                        "priority"
+                    ]);
+
+                    const status = getValue(c, [
+                        "status"
+                    ]);
+
+
+                    const row = document.createElement("tr");
+
+
+                    const values = [
+                        id,
+                        category,
+                        room,
+                        formatDate(date)
+                    ];
+
+
+                    values.forEach(function(value) {
+
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+
+                    });
+
+
+                    const priorityCell =
+                        document.createElement("td");
+
+                    const priorityBadge =
+                        document.createElement("span");
+
+                    priorityBadge.className =
+                        "priority-badge " +
+                        priorityClass(priority);
+
+                    priorityBadge.textContent = priority;
+
+                    priorityCell.appendChild(priorityBadge);
+                    row.appendChild(priorityCell);
+
+
+                    const statusCell =
+                        document.createElement("td");
+
+                    const statusBadge =
+                        document.createElement("span");
+
+                    statusBadge.className =
+                        "status-badge " +
+                        statusClass(status);
+
+                    statusBadge.textContent = status;
+
+                    statusCell.appendChild(statusBadge);
+                    row.appendChild(statusCell);
+
+
+                    const actionCell =
+                        document.createElement("td");
+
+                    const link =
+                        document.createElement("a");
+
+                    link.className = "view-btn";
+                    link.textContent = "View";
+
+                    link.href =
+                        "complaint-status.html?id=" +
+                        encodeURIComponent(id);
+
+                    actionCell.appendChild(link);
+                    row.appendChild(actionCell);
+
+
+                    historyBody.appendChild(row);
+
+                });
+
+
+            } catch (error) {
+
+                console.error(
+                    "Complaint history error:",
+                    error
+                );
+
+                historyBody.innerHTML = `
+                    <tr>
+                        <td colspan="7"
+                            class="message error-message">
+                            Unable to load complaint history.
+                            Please try again.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+        }
+
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            loadComplaintHistory
+        );
+
+    </script>
+
+</body>
 </html>
